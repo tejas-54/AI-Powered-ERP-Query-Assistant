@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ERP Query — Powered by AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/app.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <div class="loading-splash">
+            <div class="splash-logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <rect x="4" y="4" width="14" height="14" rx="3" fill="#01696f"/>
+                    <rect x="22" y="4" width="14" height="14" rx="3" fill="#01696f" opacity="0.6"/>
+                    <rect x="4" y="22" width="14" height="14" rx="3" fill="#01696f" opacity="0.6"/>
+                    <rect x="22" y="22" width="14" height="14" rx="3" fill="#01696f" opacity="0.3"/>
+                </svg>
+                <span>ERP Query AI</span>
+            </div>
+            <div class="splash-spinner"></div>
+        </div>
+    </div>
+    <div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="" class="reload">Reload</a>
+        <a class="dismiss">🗙</a>
+    </div>
+    <script src="_framework/blazor.webassembly.js"></script>
+    <script>
+        window.renderChart = function(canvasId, chartData) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const existing = Chart.getChart(canvas);
+            if (existing) existing.destroy();
+            new Chart(canvas, chartData);
+        };
+        window.downloadCsv = function(content, filename) {
+            const blob = new Blob([content], {type: 'text/csv'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename; a.click();
+            URL.revokeObjectURL(url);
+        };
+        window.copyToClipboard = function(text) {
+            navigator.clipboard.writeText(text);
+        };
+    </script>
+</body>
+</html>

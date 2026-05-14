@@ -1,0 +1,11 @@
+C:\Users\tejas\OneDrive\Desktop\ERP Qurery tool\ERPQueryTool\ERPQueryTool.Shared\bin\Debug\net8.0\ERPQueryTool.Shared.deps.json
+C:\Users\tejas\OneDrive\Desktop\ERP Qurery tool\ERPQueryTool\ERPQueryTool.Shared\bin\Debug\net8.0\ERPQueryTool.Shared.dll
+C:\Users\tejas\OneDrive\Desktop\ERP Qurery tool\ERPQueryTool\ERPQueryTool.Shared\bin\Debug\net8.0\ERPQueryTool.Shared.pdb
+C:\Users\tejas\OneDrive\Desktop\ERP Qurery tool\ERPQueryTool\ERPQueryTool.Shared\obj\Debug\net8.0\ERPQueryTool.Shared.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\tejas\OneDrive\Desktop\ERP Qurery tool\ERPQueryTool\ERPQueryTool.Shared\obj\Debug\net8.0\ERPQueryTool.Shared.AssemblyInfoInputs.cache
+C:\Users\tejas\OneDrive\Desktop\ERP Qurery tool\ERPQueryTool\ERPQueryTool.Shared\obj\Debug\net8.0\ERPQueryTool.Shared.AssemblyInfo.cs
+C:\Users\tejas\OneDrive\Desktop\ERP Qurery tool\ERPQueryTool\ERPQueryTool.Shared\obj\Debug\net8.0\ERPQueryTool.Shared.csproj.CoreCompileInputs.cache
+C:\Users\tejas\OneDrive\Desktop\ERP Qurery tool\ERPQueryTool\ERPQueryTool.Shared\obj\Debug\net8.0\ERPQueryTool.Shared.dll
+C:\Users\tejas\OneDrive\Desktop\ERP Qurery tool\ERPQueryTool\ERPQueryTool.Shared\obj\Debug\net8.0\refint\ERPQueryTool.Shared.dll
+C:\Users\tejas\OneDrive\Desktop\ERP Qurery tool\ERPQueryTool\ERPQueryTool.Shared\obj\Debug\net8.0\ERPQueryTool.Shared.pdb
+C:\Users\tejas\OneDrive\Desktop\ERP Qurery tool\ERPQueryTool\ERPQueryTool.Shared\obj\Debug\net8.0\ref\ERPQueryTool.Shared.dll

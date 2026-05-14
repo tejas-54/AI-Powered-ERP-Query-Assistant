@@ -1,0 +1,6 @@
+@ERPQueryTool.API_HostAddress = http://localhost:5242
+
+GET {{ERPQueryTool.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "UXt4jjWxzcD/YDRXKkMzMVmhYvgpJAuKPn1XPdzFWs0=",
+  "Source": "ERPQueryTool.API",
+  "BasePath": "_content/ERPQueryTool.API",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

@@ -1,0 +1,61 @@
+{
+  "Files": [
+    {
+      "Id": "C:\\Users\\tejas\\OneDrive\\Desktop\\ERP Qurery tool\\ERPQueryTool\\ERPQueryTool.Client\\bin\\Debug\\net8.0\\wwwroot\\_framework\\blazor.webassembly.js",
+      "PackagePath": "staticwebassets\\_framework\\blazor.webassembly.js"
+    },
+    {
+      "Id": "C:\\Users\\tejas\\OneDrive\\Desktop\\ERP Qurery tool\\ERPQueryTool\\ERPQueryTool.Client\\obj\\Debug\\net8.0\\compressed\\t3iy7k350f.gz",
+      "PackagePath": "staticwebassets\\_framework\\blazor.webassembly.js.gz"
+    },
+    {
+      "Id": "C:\\Users\\tejas\\OneDrive\\Desktop\\ERP Qurery tool\\ERPQueryTool\\ERPQueryTool.Client\\obj\\Debug\\net8.0\\scopedcss\\bundle\\ERPQueryTool.Client.styles.css",
+      "PackagePath": "staticwebassets\\ERPQueryTool.Client.styles.css"
+    },
+    {
+      "Id": "C:\\Users\\tejas\\OneDrive\\Desktop\\ERP Qurery tool\\ERPQueryTool\\ERPQueryTool.Client\\wwwroot\\css\\app.css",
+      "PackagePath": "staticwebassets\\css\\app.css"
+    },
+    {
+      "Id": "C:\\Users\\tejas\\OneDrive\\Desktop\\ERP Qurery tool\\ERPQueryTool\\ERPQueryTool.Client\\wwwroot\\css\\bootstrap\\bootstrap.min.css",
+      "PackagePath": "staticwebassets\\css\\bootstrap\\bootstrap.min.css"
+    },
+    {
+      "Id": "C:\\Users\\tejas\\OneDrive\\Desktop\\ERP Qurery tool\\ERPQueryTool\\ERPQueryTool.Client\\wwwroot\\css\\bootstrap\\bootstrap.min.css.map",
+      "PackagePath": "staticwebassets\\css\\bootstrap\\bootstrap.min.css.map"
+    },
+    {
+      "Id": "C:\\Users\\tejas\\OneDrive\\Desktop\\ERP Qurery tool\\ERPQueryTool\\ERPQueryTool.Client\\wwwroot\\favicon.png",
+      "PackagePath": "staticwebassets\\favicon.png"
+    },
+    {
+      "Id": "C:\\Users\\tejas\\OneDrive\\Desktop\\ERP Qurery tool\\ERPQueryTool\\ERPQueryTool.Client\\wwwroot\\icon-192.png",
+      "PackagePath": "staticwebassets\\icon-192.png"
+    },
+    {
+      "Id": "C:\\Users\\tejas\\OneDrive\\Desktop\\ERP Qurery tool\\ERPQueryTool\\ERPQueryTool.Client\\wwwroot\\index.html",
+      "PackagePath": "staticwebassets\\index.html"
+    },
+    {
+      "Id": "C:\\Users\\tejas\\OneDrive\\Desktop\\ERP Qurery tool\\ERPQueryTool\\ERPQueryTool.Client\\wwwroot\\sample-data\\weather.json",
+      "PackagePath": "staticwebassets\\sample-data\\weather.json"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.ERPQueryTool.Client.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.build.ERPQueryTool.Client.props",
+      "PackagePath": "build\\ERPQueryTool.Client.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildMultiTargeting.ERPQueryTool.Client.props",
+      "PackagePath": "buildMultiTargeting\\ERPQueryTool.Client.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildTransitive.ERPQueryTool.Client.props",
+      "PackagePath": "buildTransitive\\ERPQueryTool.Client.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

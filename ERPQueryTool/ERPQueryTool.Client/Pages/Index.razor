@@ -1,0 +1,379 @@
+@page "/"
+@using ERPQueryTool.Shared.Models
+@using ERPQueryTool.Client.Services
+@inject ApiService Api
+@inject IJSRuntime JS
+
+<div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a class="logo" href="/">
+                <svg width="32" height="32" viewBox="0 0 40 40" fill="none" aria-label="ERP Query AI">
+                    <rect x="4" y="4" width="14" height="14" rx="3" fill="#01696f"/>
+                    <rect x="22" y="4" width="14" height="14" rx="3" fill="#01696f" opacity="0.6"/>
+                    <rect x="4" y="22" width="14" height="14" rx="3" fill="#01696f" opacity="0.6"/>
+                    <rect x="22" y="22" width="14" height="14" rx="3" fill="#01696f" opacity="0.3"/>
+                </svg>
+                <div>
+                    <div class="logo-text">ERP Query AI</div>
+                    <span class="logo-badge">NEMOTRON</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="sidebar-section-label">Query History</div>
+        <div class="history-list">
+            @if (!queryHistory.Any())
+            {
+                <div class="history-empty">No queries yet. Ask something!</div>
+            }
+            else
+            {
+                @foreach (var (q, i) in queryHistory.Select((q, i) => (q, i)))
+                {
+                    <div class="history-item @(i == activeHistoryIndex ? "active" : "")"
+                         @onclick="() => LoadHistory(i)" title="@q.Question">
+                        @q.Question
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-footer-text">
+                Powered by <span>NVIDIA Nemotron</span><br/>
+                120B · ERP Mock Database
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-content">
+        <div class="topbar">
+            <div>
+                <div class="topbar-title">Natural Language ERP Query</div>
+                <div class="topbar-meta">Ask anything about orders, customers, inventory & more</div>
+            </div>
+        </div>
+
+        <!-- QUERY INPUT -->
+        <div class="query-area">
+            <div class="query-label">Ask a Business Question</div>
+            <div class="query-input-row">
+                <textarea class="query-input"
+                          rows="2"
+                          placeholder="e.g. Show me all delayed orders this week with customer names..."
+                          @bind="question"
+                          @onkeydown="HandleKeyDown"
+                          disabled="@isLoading"></textarea>
+                <button class="btn-ask" @onclick="RunQuery" disabled="@(isLoading || string.IsNullOrWhiteSpace(question))">
+                    @if (isLoading)
+                    {
+                        <span class="spinner"></span>
+                        <span>Thinking...</span>
+                    }
+                    else
+                    {
+                        <span>⚡</span>
+                        <span>Ask</span>
+                    }
+                </button>
+            </div>
+
+            <div class="example-queries">
+                @foreach (var ex in exampleQueries)
+                {
+                    <button class="example-chip" @onclick="() => UseExample(ex)">@ex</button>
+                }
+            </div>
+        </div>
+
+        <!-- RESULTS -->
+        <div class="results-area">
+            @if (isLoading)
+            {
+                <div class="card">
+                    <div class="card-body">
+                        <div class="skeleton skeleton-header"></div>
+                        <div class="skeleton skeleton-row"></div>
+                        <div class="skeleton skeleton-row"></div>
+                        <div class="skeleton skeleton-row" style="width:70%"></div>
+                    </div>
+                </div>
+            }
+            else if (currentResult == null)
+            {
+                <div class="welcome-state">
+                    <div class="welcome-icon">
+                        <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+                            <rect x="4" y="4" width="14" height="14" rx="3" fill="#01696f"/>
+                            <rect x="22" y="4" width="14" height="14" rx="3" fill="#01696f" opacity="0.6"/>
+                            <rect x="4" y="22" width="14" height="14" rx="3" fill="#01696f" opacity="0.6"/>
+                            <rect x="22" y="22" width="14" height="14" rx="3" fill="#01696f" opacity="0.3"/>
+                        </svg>
+                    </div>
+                    <div class="welcome-title">Ready to Query Your ERP Data</div>
+                    <div class="welcome-sub">Type a natural language question above and the AI will translate it to SQL and return live results.</div>
+                </div>
+            }
+            else if (!currentResult.Success)
+            {
+                <div class="error-state">
+                    <div class="error-icon">⚠️</div>
+                    <div class="error-text"><strong>Query Failed:</strong> @currentResult.ErrorMessage</div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(currentResult.GeneratedSQL))
+                {
+                    <div class="card" style="margin-top:16px">
+                        <div class="card-header">
+                            <div class="card-title"><span class="icon">🔍</span> Generated SQL (Failed)</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="sql-block">
+                                <pre class="sql-code">@currentResult.GeneratedSQL</pre>
+                                <button class="btn-copy" @onclick="() => CopySQL(currentResult.GeneratedSQL)">Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <!-- SUMMARY CARD -->
+                @if (!string.IsNullOrEmpty(currentResult.Summary))
+                {
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><span class="icon">💡</span> AI Summary</div>
+                            <span class="badge badge-success">✓ Success</span>
+                        </div>
+                        <div class="card-body">
+                            <p class="summary-text"><span class="summary-icon">📊</span>@currentResult.Summary</p>
+                        </div>
+                    </div>
+                }
+
+                <!-- SQL CARD -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><span class="icon">🔍</span> Generated SQL</div>
+                        <div class="meta-bar">
+                            <span class="exec-time">⏱ @currentResult.ExecutionTimeMs ms</span>
+                            <button class="btn-sm" @onclick="() => CopySQL(currentResult.GeneratedSQL)">📋 Copy SQL</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="sql-block">
+                            <pre class="sql-code">@currentResult.GeneratedSQL</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RESULTS TABLE -->
+                @if (currentResult.Rows.Any())
+                {
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><span class="icon">📋</span> Results</div>
+                            <div class="table-actions">
+                                <span class="exec-time">@currentResult.Rows.Count row(s)</span>
+                                <button class="btn-sm" @onclick="ExportCsv">⬇ Export CSV</button>
+                                @if (CanShowChart())
+                                {
+                                    <button class="btn-sm" @onclick="ToggleChart">
+                                        @(showChart ? "📋 Show Table" : "📊 Show Chart")
+                                    </button>
+                                }
+                            </div>
+                        </div>
+
+                        @if (showChart && CanShowChart())
+                        {
+                            <div class="chart-container">
+                                <canvas id="resultChart"></canvas>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-wrapper">
+                                <table class="results-table">
+                                    <thead>
+                                        <tr>
+                                            @foreach (var col in currentResult.Columns)
+                                            {
+                                                <th>@col</th>
+                                            }
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var row in currentResult.Rows)
+                                        {
+                                            <tr>
+                                                @foreach (var col in currentResult.Columns)
+                                                {
+                                                    <td>@(row.ContainsKey(col) ? row[col]?.ToString() ?? "—" : "—")</td>
+                                                }
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="card">
+                        <div class="card-body" style="text-align:center; color:var(--color-text-muted); padding: 32px;">
+                            No rows returned for this query.
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    string question = "";
+    bool isLoading = false;
+    bool showChart = false;
+    int activeHistoryIndex = -1;
+    NLQueryResponse? currentResult = null;
+
+    record HistoryEntry(string Question, NLQueryResponse Result);
+    List<HistoryEntry> queryHistory = new();
+
+    string[] exampleQueries = {
+        "Show me all delayed orders this week",
+        "Top 5 customers by total order value",
+        "Which products are low on stock?",
+        "Orders with Critical priority this month",
+        "Revenue by product category",
+        "Employees in Operations department",
+        "Which suppliers are inactive?"
+    };
+
+    async Task RunQuery()
+    {
+        if (string.IsNullOrWhiteSpace(question) || isLoading) return;
+
+        isLoading = true;
+        showChart = false;
+        currentResult = null;
+        StateHasChanged();
+
+        var result = await Api.AskAsync(question);
+        currentResult = result;
+
+        if (result.Success)
+        {
+            queryHistory.Insert(0, new HistoryEntry(question, result));
+            if (queryHistory.Count > 15) queryHistory.RemoveAt(queryHistory.Count - 1);
+            activeHistoryIndex = 0;
+        }
+
+        isLoading = false;
+        StateHasChanged();
+
+        if (showChart && CanShowChart())
+            await RenderChart();
+    }
+
+    async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && e.CtrlKey) await RunQuery();
+    }
+
+    void UseExample(string ex)
+    {
+        question = ex;
+        StateHasChanged();
+    }
+
+    void LoadHistory(int index)
+    {
+        activeHistoryIndex = index;
+        var entry = queryHistory[index];
+        question = entry.Question;
+        currentResult = entry.Result;
+        showChart = false;
+    }
+
+    bool CanShowChart()
+    {
+        if (currentResult == null || !currentResult.Rows.Any()) return false;
+        return currentResult.Columns.Count >= 2 &&
+               currentResult.Rows.Any(r => r.Values.Any(v => v is long or double or decimal or int or float));
+    }
+
+    async Task ToggleChart()
+    {
+        showChart = !showChart;
+        StateHasChanged();
+        if (showChart) await Task.Delay(50).ContinueWith(_ => RenderChart());
+    }
+
+    async Task RenderChart()
+    {
+        if (currentResult == null) return;
+        var labels = currentResult.Rows.Select(r => r[currentResult.Columns[0]]?.ToString() ?? "").ToArray();
+        var dataCol = currentResult.Columns.Skip(1).FirstOrDefault(c =>
+            currentResult.Rows.Any(r => r[c] is long or double or decimal or int or float));
+        if (dataCol == null) return;
+
+        var values = currentResult.Rows.Select(r =>
+            r.ContainsKey(dataCol) && r[dataCol] != null
+            ? Convert.ToDouble(r[dataCol])
+            : 0.0).ToArray();
+
+        var chartData = new
+        {
+            type = "bar",
+            data = new
+            {
+                labels,
+                datasets = new[] {
+                    new {
+                        label = dataCol,
+                        data = values,
+                        backgroundColor = "rgba(1, 105, 111, 0.7)",
+                        borderColor = "#01696f",
+                        borderWidth = 1,
+                        borderRadius = 4
+                    }
+                }
+            },
+            options = new
+            {
+                responsive = true,
+                maintainAspectRatio = true,
+                plugins = new { legend = new { display = false } },
+                scales = new
+                {
+                    y = new { beginAtZero = true, grid = new { color = "rgba(0,0,0,0.05)" } },
+                    x = new { grid = new { display = false } }
+                }
+            }
+        };
+
+        await JS.InvokeVoidAsync("renderChart", "resultChart", chartData);
+    }
+
+    async Task ExportCsv()
+    {
+        if (currentResult == null) return;
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine(string.Join(",", currentResult.Columns.Select(c => $"\"{c}\"")));
+        foreach (var row in currentResult.Rows)
+            sb.AppendLine(string.Join(",", currentResult.Columns.Select(c => $"\"{row.GetValueOrDefault(c)}\"")));
+        await JS.InvokeVoidAsync("downloadCsv", sb.ToString(), "erp-query-export.csv");
+    }
+
+    async Task CopySQL(string sql)
+    {
+        await JS.InvokeVoidAsync("copyToClipboard", sql);
+    }
+}
